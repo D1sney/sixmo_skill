@@ -1,0 +1,21 @@
+{
+  "name": "sixmo-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API-first tool and skill wrapper for completing the sixmo.ru test flow.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "sixmo": "tsx src/cli.ts run",
+    "smoke": "tsx src/cli.ts smoke --artifact examples/artifact.txt --output run-output.json"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "mode": "auto",
+  "artifactPath": "examples/artifact.txt",
+  "answers": {
+    "logic_mode": "Букля",
+    "favorite_color": "Гриффиндор",
+    "shape_signal": "Платформа 9 3/4"
+  },
+  "selects": {
+    "orbital_path": "Хогвартс",
+    "tempo_choice": "Снитч"
+  }
+}

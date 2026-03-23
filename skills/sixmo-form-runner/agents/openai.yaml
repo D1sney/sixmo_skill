@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sixmo Form Runner"
+  short_description: "Run the sixmo test flow and return its identifier."
+  default_prompt: "Use $sixmo-form-runner to complete the sixmo.ru test flow and return the final identifier."
+
+policy:
+  allow_implicit_invocation: true
