@@ -1,44 +1,60 @@
 # Sixmo Runner
 
-`Sixmo Runner` is an API-first tool for automatically completing the test flow at `https://sixmo.ru/`, uploading the required file on step 2, and returning the final identifier.
+`Sixmo Runner` is a local tool and skill for completing the test flow at `https://sixmo.ru/`, uploading the required file on step 2, and returning the final identifier.
 
-## What is included
+It is built as:
 
-- deterministic flow runner for `start -> step 1 -> step 2 -> result`
-- cookie/session handling
-- step polling with `pending/retryAfterMs`
-- file upload support
-- CLI entrypoint
-- repo-local skill wrapper for agent invocation
+- a deterministic local CLI
+- a Codex-compatible skill wrapper
+- a backend that an external agent can call through shell commands
 
-## Quick start
+## What It Does
 
-```bash
+- starts a sixmo flow
+- keeps the session cookie, `flowKey`, and `csrfToken`
+- waits for delayed steps with `pending/retryAfterMs`
+- handles random field order
+- uploads the required file on step 2
+- returns the final `finalIdentifier`
+
+## Requirements
+
+- Node.js 24+
+- npm
+- local access to this repository
+
+## Quick Start
+
+```powershell
 npm install
 npm run smoke
 ```
 
-Or run with your own input:
+This runs the flow with the example input and writes the result to stdout.
 
-```bash
+## Run With Your Own Input
+
+```powershell
 npm run sixmo -- --input examples/run-input.json --output run-output.json
 ```
 
-## Input format
-
-See [examples/run-input.json](C:/Users/ivan3/OneDrive/Desktop/sixmo/examples/run-input.json).
+Example input: [examples/run-input.json](C:/Users/ivan3/OneDrive/Desktop/sixmo/examples/run-input.json)
 
 Important fields:
 
-- `artifactPath`: path to `.txt`, `.md`, or `.json` file for step 2
-- `answers`: optional text field overrides by field name
-- `selects`: optional select overrides by field name, either option value or option label
+- `artifactPath`: local path to a `.txt`, `.md`, or `.json` file for step 2
+- `answers`: optional overrides for text fields by field name
+- `selects`: optional overrides for select fields by field name, using option label or option value
+
+Example artifact: [artifact.txt](C:/Users/ivan3/OneDrive/Desktop/sixmo/examples/artifact.txt)
 
 ## Output
 
-The runner prints JSON to stdout and can also write it to `--output`.
+The runner always prints JSON to stdout.
 
-Successful run example:
+If `--output <path>` is provided, the same JSON is also written to that file.
+
+Successful output shape:
 
 ```json
 {
@@ -50,49 +66,82 @@ Successful run example:
 }
 ```
 
-## Skill
+## Install the Codex Skill
 
-The repo-local skill lives in [skills/sixmo-form-runner/SKILL.md](C:/Users/ivan3/OneDrive/Desktop/sixmo/skills/sixmo-form-runner/SKILL.md).
+The repo-local skill is here:
 
-## Install the Skill in Codex
+- [skills/sixmo-form-runner/SKILL.md](C:/Users/ivan3/OneDrive/Desktop/sixmo/skills/sixmo-form-runner/SKILL.md)
 
-To make the skill discoverable by Codex, copy the skill folder into your user skills directory.
-
-PowerShell:
+To install it for Codex:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/.codex/skills" | Out-Null
 Copy-Item -Recurse -Force ".\skills\sixmo-form-runner" "$HOME/.codex/skills\sixmo-form-runner"
 ```
 
-After copying, the skill will be available from:
+Installed path:
 
 ```text
 %USERPROFILE%\.codex\skills\sixmo-form-runner
 ```
 
-## Verify the Installed Skill
+After installation, open a new Codex session and ask it to use `$sixmo-form-runner`.
 
-The skill is a thin wrapper around the local CLI runner. Verify the backend directly:
+## How To Add It to an Agent
+
+### Codex
+
+Install the skill as shown above. The skill instructs Codex to:
+
+1. work from the repository root
+2. prepare an input JSON file
+3. run the local CLI
+4. read the output JSON
+5. return `finalIdentifier`
+
+### Other Agents
+
+This project is not locked to Codex.
+
+Any agent can use it if it can:
+
+1. run a local shell command
+2. create or edit a JSON input file
+3. read the JSON output
+
+Minimal command:
+
+```powershell
+npm run sixmo -- --input <path-to-input.json> --output <path-to-output.json>
+```
+
+Because the public interface is just `JSON in -> JSON out`, it is suitable for any agent framework that can execute local commands. I verified the backend directly through repeated live runs. I did not test every third-party agent product individually, so compatibility here means command-level compatibility, not vendor-specific certification.
+
+## How To Verify It
+
+Quick smoke test:
 
 ```powershell
 npm install
 npm run smoke
 ```
 
-Or with your own input file:
+Full run with output file:
 
 ```powershell
 npm run sixmo -- --input examples/run-input.json --output run-output.json
 ```
 
-If the run succeeds, `run-output.json` will contain a real `finalIdentifier`.
+If the run succeeds, the output contains a real `finalIdentifier`.
 
-## How an Agent Should Use the Skill
+## Logs and Artifacts
 
-The installed skill tells Codex to:
+By default, the project does not create a separate persistent log file.
 
-1. prepare a JSON input file for the flow;
-2. run the local CLI;
-3. read `run-output.json`;
-4. return `finalIdentifier` to the user.
+Current behavior:
+
+- execution result is printed to stdout
+- if `--output` is passed, result JSON is written to the specified file
+- manual multi-run artifacts can be stored anywhere you choose, for example `artifacts/run-1.json`
+
+Ignored runtime files and folders are listed in [`.gitignore`](C:/Users/ivan3/OneDrive/Desktop/sixmo/.gitignore).
