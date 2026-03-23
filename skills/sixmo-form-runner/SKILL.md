@@ -9,16 +9,17 @@ Use the repo CLI as the execution backend.
 
 ## Workflow
 
-1. Prepare a JSON input file matching `../../examples/run-input.json`.
-2. Ensure `artifactPath` points to a local `.txt`, `.md`, or `.json` file up to `50 KB`.
-3. Run:
+1. Work from the Sixmo Runner repository root.
+2. Prepare a JSON input file matching the repo example at `examples/run-input.json`.
+3. Ensure `artifactPath` points to a local `.txt`, `.md`, or `.json` file up to `50 KB`.
+4. Run:
 
 ```powershell
 npm install
 npm run sixmo -- --input <path-to-input-json> --output run-output.json
 ```
 
-4. Read `run-output.json` or stdout and return `finalIdentifier`.
+5. Read `run-output.json` or stdout and return `finalIdentifier`.
 
 ## Notes
 
