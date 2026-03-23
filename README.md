@@ -87,6 +87,29 @@ Installed path:
 
 After installation, open a new Codex session and ask it to use `$sixmo-form-runner`.
 
+## Install the Claude Code Skill
+
+Claude Code uses filesystem-based custom skills. According to Anthropic's documentation, Claude Code skills can be installed either:
+
+- at user level: `~/.claude/skills/`
+- at project level: `.claude/skills/`
+
+### User-level install
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME/.claude/skills" | Out-Null
+Copy-Item -Recurse -Force ".\skills\sixmo-form-runner" "$HOME/.claude/skills\sixmo-form-runner"
+```
+
+### Project-level install
+
+```powershell
+New-Item -ItemType Directory -Force ".\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force ".\skills\sixmo-form-runner" ".\.claude\skills\sixmo-form-runner"
+```
+
+After installation, open Claude Code in the repository and ask it to use `sixmo-form-runner` to complete the sixmo flow.
+
 ## How To Add It to an Agent
 
 ### Codex
@@ -116,6 +139,11 @@ npm run sixmo -- --input <path-to-input.json> --output <path-to-output.json>
 ```
 
 Because the public interface is just `JSON in -> JSON out`, it is suitable for any agent framework that can execute local commands. I verified the backend directly through repeated live runs. I did not test every third-party agent product individually, so compatibility here means command-level compatibility, not vendor-specific certification.
+
+Claude Code fits this model in two ways:
+
+- as a filesystem-based custom skill in `~/.claude/skills/` or `.claude/skills/`
+- as a plain local CLI backend invoked from shell
 
 ## How To Verify It
 
